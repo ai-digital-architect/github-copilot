@@ -1,0 +1,43 @@
+name: Ralph Continuous Loop
+on:
+  workflow_dispatch:
+    inputs:
+      max_iterations:
+        description: 'Maximum iterations'
+        default: '50'
+      max_cost_usd:
+        description: 'Maximum cost (USD)'
+        default: '30'
+
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install copilot-sdk
+      - name: Initialize loop state
+        run: |
+          mkdir -p .ralph
+          cat > .ralph/state.json << 'EOF'
+          {
+            "iteration": 0,
+            "max_iterations": ${{ inputs.max_iterations }},
+            "max_cost_usd": ${{ inputs.max_cost_usd }},
+            "max_runtime_seconds": 14400,
+            "completion_promise": "COMPLETE",
+            "started_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "consecutive_errors": 0
+          }
+          EOF
+      - name: Run loop
+        run: python tools/ralph-loop-controller.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push results
+        run: |
+          git config user.name "ralph-bot"
+          git config user.email "ralph@ci.local"
+          git push origin HEAD

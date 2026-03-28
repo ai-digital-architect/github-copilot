@@ -1,0 +1,32 @@
+{
+  "github.copilot.hooks": {
+    "preToolUse": [
+      {
+        "event": "shell",
+        "command": "bash .github/hooks/loop-safety.sh"
+      }
+    ],
+    "postToolUse": [
+      {
+        "event": "fileWrite",
+        "command": "bash .github/hooks/backpressure-on-write.sh"
+      },
+      {
+        "event": "shell",
+        "command": "bash .github/hooks/auto-commit-on-green.sh"
+      },
+      {
+        "event": "fileWrite",
+        "command": "bash .github/hooks/validate-extraction-json.sh"
+      },
+      {
+        "event": "fileWrite",
+        "command": "bash .github/hooks/validate-drawio-xml.sh"
+      },
+      {
+        "event": "fileWrite",
+        "command": "bash .github/hooks/validate-enrichment-json.sh"
+      }
+    ]
+  }
+}
